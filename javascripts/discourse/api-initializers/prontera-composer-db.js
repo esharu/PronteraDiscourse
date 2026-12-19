@@ -1,9 +1,10 @@
 import { apiInitializer } from "discourse/lib/api";
 import PronteraInsertDbModal from "../components/prontera-insert-db-modal";
-import { contextGame } from "../lib/prontera-game";
+import { preferredGame } from "../lib/prontera-game";
 
 // Composer toolbar: "Insert from the database". Opens a search over the
-// hub of the current game and inserts the pick as a link to its hub page.
+// hub of the page's game — outside both games, the one the visitor was in
+// last — and inserts the pick as a link to its hub page.
 //
 // `themePrefix` is injected by Discourse into theme JS.
 /* global themePrefix */
@@ -21,7 +22,7 @@ export default apiInitializer("1.14.0", (api) => {
       perform: (toolbarEvent) => {
         modal.show(PronteraInsertDbModal, {
           model: {
-            game: contextGame(router),
+            game: preferredGame(router),
             insert: (text) => toolbarEvent.addText(text),
           },
         });

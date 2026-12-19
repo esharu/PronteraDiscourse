@@ -1,28 +1,43 @@
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
-import { contextGame, gameInfo, pageGame } from "../lib/prontera-game";
+import { gameInfo, pageGame } from "../lib/prontera-game";
 
 // `settings` is the theme-settings global injected by Discourse.
 /* global settings */
 
 // Replaces the stock header logo (wrapper outlet `home-logo`): Prontera
-// emblem + wordmark, with the subline naming the game this page belongs to —
-// the same lockup the hub header shows ("PRONTERA.info / RAGNAROK ZERO").
+// emblem + wordmark. On a page that belongs to a game the emblem carries
+// that game's seal and the subline names it — the same lockup the hub
+// header shows ("PRONTERA.info / RAGNAROK ZERO"). On every other page the
+// emblem is plain and the subline is the board's own.
+//
+// The link always leads to the forum homepage: the logo is the way home on
+// the surface you are on, as on the hubs.
 export default class PronteraBrand extends Component {
   @service router;
 
-  get subline() {
+  get game() {
     const game = pageGame(this.router);
-    return game ? gameInfo(game).label : settings.board_subline;
+    return game ? gameInfo(game) : null;
   }
 
-  get game() {
-    return contextGame(this.router);
+  get subline() {
+    return this.game?.label ?? settings.board_subline;
+  }
+
+  // While a topic's title is docked in the header, narrow screens keep the
+  // emblem only (common.scss).
+  get minimized() {
+    return this.args.outletArgs?.minimized ? "--minimized" : "";
   }
 
   <template>
     <div class="title">
-      <a href="/" class="prontera-brand" data-game={{this.game}}>
+      <a
+        href="/"
+        class="prontera-brand {{this.minimized}}"
+        data-game={{this.game.key}}
+      >
         <svg
           class="prontera-brand__emblem"
           viewBox="0 0 120 136"
@@ -60,6 +75,24 @@ export default class PronteraBrand extends Component {
             fill="var(--p-gold)"
           />
           <path d="M61,11 L80,16 L61,21 Z" fill="var(--p-banner-red)" />
+          {{#if this.game}}
+            <circle
+              class="prontera-brand__seal"
+              cx="99"
+              cy="112"
+              r="18"
+              stroke="var(--p-parchment)"
+              stroke-width="3.5"
+            />
+            <text
+              class="prontera-brand__seal-letter"
+              x="99"
+              y="121"
+              font-size="24"
+              font-weight="700"
+              text-anchor="middle"
+            >{{this.game.seal}}</text>
+          {{/if}}
         </svg>
         <span class="prontera-brand__wordmark">
           <span class="prontera-brand__name">PRONTERA<span
