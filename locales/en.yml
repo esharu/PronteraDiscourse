@@ -9,3 +9,26 @@ en:
     hint: "Type at least two letters. Enter inserts the first result."
     empty: "Nothing found."
     unavailable: "The database search is not reachable right now."
+  shell:
+    switch:
+      label: "Game"
+      open: "Switch game"
+      network: "Network"
+    nav:
+      hub: "%{game} hub"
+      community: "%{game} community"
+    sections:
+      home: "Home"
+      database: "Database"
+      map: "Map"
+      guides: "Guides & Info"
+      tools: "Tools"
+      builds: "Build Planner"
+      community: "Community"
+    community:
+      overview: "Overview"
+      forum: "Forum"
+      guilds: "Guilds"
+      woe: "Castle control"
+      raids: "Raids & Parties"
+      marketplace: "Marketplace"

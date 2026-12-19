@@ -9,3 +9,26 @@ de:
     hint: "Mindestens zwei Buchstaben. Enter fügt den ersten Treffer ein."
     empty: "Nichts gefunden."
     unavailable: "Die Datenbanksuche ist gerade nicht erreichbar."
+  shell:
+    switch:
+      label: "Spiel"
+      open: "Spiel wechseln"
+      network: "Netzwerk"
+    nav:
+      hub: "%{game}-Hub"
+      community: "%{game}-Community"
+    sections:
+      home: "Start"
+      database: "Datenbank"
+      map: "Map"
+      guides: "Guides & Info"
+      tools: "Tools"
+      builds: "Build-Planer"
+      community: "Community"
+    community:
+      overview: "Übersicht"
+      forum: "Forum"
+      guilds: "Gilden"
+      woe: "Castle-Übersicht"
+      raids: "Raids & Partys"
+      marketplace: "Marktplatz"

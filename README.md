@@ -62,21 +62,16 @@ titles or list rows, which stay in **Inter** for readability.
 ## Features
 
 - **Network shell** — one navigation across the forum and both hubs, built
-  from Glimmer components in plugin outlets (no DOM injection):
-  a network bar above the header (game switch RO3 / Ragnarok Zero + hub link),
-  the Prontera brand lockup in place of the logo, the hub's main navigation
-  beside it and the hub's *Community* sub-navigation (Overview · Forum ·
-  Guilds · Raids & Parties · Marketplace) under the header. The game of a page
-  is read from its root category; inside a game the accent switches to that
-  hub's (gold for Ragnarok Zero, banner red for RO3).
+  from Glimmer components in plugin outlets (no DOM injection). See
+  [Network shell](#network-shell) below.
 - **Database links in posts** — links to hub entity pages (items, monsters,
   maps, NPCs on either hub) become typed chips with a hovercard; a onebox of
   such a page — e.g. the context post the hub writes when it opens a
   discussion topic — becomes a database card. Data from the hub's public
   `/api/portal/entity`; without it the post stays exactly as rendered.
 - **Insert from the database** — a composer toolbar button opens a search
-  over the hub of the current game (`/api/portal/search`, switchable
-  RO3 / Ragnarok Zero) and inserts the pick as a link to its hub page, which
+  over the hub of the page's game — outside both games, the one the visitor
+  was in last (`/api/portal/search`, switchable RO3 / Ragnarok Zero) and inserts the pick as a link to its hub page, which
   then renders as a chip.
 - **Hub typography** — topic titles in ink (unread) / dim (read), text tokens
   taken from the hub's `tokens.css`.
@@ -92,11 +87,94 @@ titles or list rows, which stay in **Inter** for readability.
   `fonts.gstatic.com`).
 - **Legal footer** — the non-commercial fan-project disclaimer, site-wide.
 
+## Network shell
+
+The forum follows the hubs' shell contract (`docs/network-shell.md` in
+[`esharu/printera`](https://github.com/esharu/printera)). Its measures live in
+this theme as its own values (`common/common.scss`, "network shell"); nothing
+is imported from the hub repository.
+
+| Row | In the forum | Where |
+|---|---|---|
+| 1 — network bar, 56px (52px up to 820px), always Midnight | Discourse's own header: brand lockup, game switch, then core's search, notifications, user menu, login and sidebar button, untouched | outlets `home-logo`, `home-logo__after` |
+| 2 — hub navigation, 46px | the hub's sections and, under them, the entries of its Community menu; scrolls with the page | outlet `above-main-container` |
+
+**Context.** A page belongs to a game when its category — or its topic's
+category — sits under that game's root category (`roz_root_category_id`,
+`ro3_root_category_id`). Every other page is the **network**: the homepage,
+shared categories, a topic whose category is gone, messages, profiles, search
+and admin. In the network context no game is marked, the brand subline is
+`board_subline`, the accent is the theme's own and row 2 is not shown. The
+header never falls back to "the game you looked at last".
+
+**Game switch.** Network · RO3 · Ragnarok Zero, in the hubs' order. Every
+target stays in the forum: a game leads to its root category (`/c/<id>`),
+Network to the forum homepage. A game without a valid root category id is left
+out. Up to 820px the switch is a button showing the current seal; it opens the
+same list as a menu under the header.
+
+**Hub navigation.** Home · Database · Map · Guides & Info · Tools · Build
+Planner · Community, linking to the hub of the page's game; Community is
+marked. Below it: Overview · Forum · Guilds · Castle control · Raids & Parties
+· Marketplace — "Forum" is this site, Castle control and Marketplace follow
+`*_woe` and `*_marketplace`. The row is flat on purpose: the hub's menus
+arrive with its navigation manifest, until then each entry leads to the
+section's landing page. On narrow screens both rows keep every entry and
+scroll sideways. A hub whose address setting is not a valid `https` address
+gets no hub links at all.
+
+**Labels** come from `locales/*.yml` (`shell.*`, English and German); the
+game names come from the settings.
+
+### Settings of the shell
+
+| Setting | Default | Effect |
+|---|---|---|
+| `network_bar_enabled` | on | Game switch in the header. Off: brand only. |
+| `hub_nav_enabled` | on | Row 2 on game pages. Off: no hub navigation. |
+| `roz_root_category_id` / `ro3_root_category_id` | 32 / 8 | Decide a page's context and the switch targets. **Check these against the forum before the first install** — they are the ids of this forum's categories, not constants. |
+| `roz_url` / `ro3_url` | the hub domains | Hub address, `https`, no path. |
+| `roz_label` / `ro3_label` | Ragnarok Zero / Ragnarok Online 3 | Names in the switch and the brand subline. |
+| `roz_marketplace` / `ro3_marketplace` | on / off | Marketplace entry, mirrors the hub's `features.marketplace`. |
+| `roz_woe` / `ro3_woe` | on / off | Castle control entry, mirrors the hub's `features.woe`. New in this version. |
+| `board_subline` | Community Board | Brand subline in the network context. |
+| `default_game` | roz | Only for "Insert from the database": the hub it searches first when the visitor has not been in a game's section yet. |
+
+No setting was renamed or removed. An installation that updates keeps its
+values; the two new `*_woe` settings start at their defaults.
+
+### Updating and rolling back
+
+1. **Admin → Customize → Themes → Prontera → Check for updates → Update.**
+   Discourse pulls the default branch of this repository; there is no build
+   step and nothing to migrate.
+2. Reload the forum and check one page of each context: the homepage
+   (network), a topic in each game's section, and a phone-sized window.
+3. To try a branch before it is merged, install it as a second theme (*Install
+   → From a git repository → Advanced → branch name*), leave it non-default
+   and open the forum with *Preview* from its theme page. Visitors keep the
+   live theme.
+
+Rolling back: both switches above turn the shell's parts off without a
+deploy. To return to the previous layout, revert the merge commit on the
+default branch and update the theme again.
+
+### Checks
+
+```bash
+node --test
+```
+
+runs `node-tests/` — the context, switch and navigation rules
+(`javascripts/discourse/lib/prontera-shell.js`), the locale keys and the
+settings defaults. It needs Node 22 or newer and no dependencies. Discourse
+ignores that folder. The components and styles themselves have no automated
+test; they are checked in a forum.
+
 ## Settings
 
 Interactive accent (Verdigris / Banner Red / Gold), parchment texture, the
-network shell (network bar and hub navigation on/off, default game, root
-category IDs, hub URLs, labels, marketplace flags), cookie consent (enable),
+network shell ([see above](#settings-of-the-shell)), cookie consent (enable),
 **`ga4_measurement_id`** (e.g. `G-XXXX`), Umami host + website ID, and the
 privacy-policy URL.
 

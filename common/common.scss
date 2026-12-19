@@ -330,7 +330,34 @@ blockquote {
 
 /* ------------------------------------------------------------ network shell */
 /* One navigation across forum and hubs (api-initializers/prontera-header.js).
-   Mirrors app/components/app/Header.vue + TabBar breakpoints in the hub. */
+
+   The measures and breakpoints below are this theme's own copy of the hubs'
+   shell contract (esharu/printera docs/network-shell.md and the --shell-*
+   tokens in app/assets/css/tokens.css). Nothing is imported from there: when
+   the contract changes, these values are changed here by hand.
+
+     row 1  network bar   56px, 52px up to the shell breakpoint — always
+                          Midnight, in both colour schemes. Here it is
+                          Discourse's own header.
+     row 2  navigation    46px, the hub's sections. Here it sits at the top
+                          of the content column and scrolls with the page.
+     shell breakpoint     820px: below it the game switch is a menu behind
+                          the seal. */
+$p-shell-bp: 820px;
+$p-shell-names-other: 1180px; /* the other game's name gives way */
+$p-shell-names-all: 980px; /* the current game's name too */
+
+:root {
+  --p-shell-netbar-h: 56px;
+  --p-shell-nav-h: 46px;
+  /* The hub's dark page colour: the well the switch sits in on the bar. */
+  --p-shell-well: #16232f;
+}
+@media (max-width: $p-shell-bp) {
+  :root {
+    --p-shell-netbar-h: 52px;
+  }
+}
 
 /* Topic titles read like the hub's lists: ink when unread, dim when read.
    Core derives --title-color--read from the scheme and it came out gold. */
@@ -343,15 +370,15 @@ blockquote {
   color: var(--p-on-accent);
 }
 
-/* Seal badge (3 / Z), shared by the network bar. */
+/* Seal badge (3 / Z), shared by the game switch. */
 .prontera-seal {
   flex: none;
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
   border-radius: var(--p-radius-full);
   display: inline-grid;
   place-items: center;
-  font: 700 10px var(--font-display);
+  font: 700 11px var(--font-display);
   line-height: 1;
 }
 .prontera-seal[data-game="ro3"] {
@@ -363,159 +390,18 @@ blockquote {
   color: var(--p-midnight);
 }
 
-/* --- network bar (above-site-header) --- */
-.prontera-netbar {
-  background: #111c26;
-  border-bottom: 1px solid #263a4d;
-  font-size: 11px;
+/* --- row 1: Discourse's header at the network bar's height --- */
+/* Core measures the header it finds and positions the sidebar, the topic
+   timeline and its menus from that, so a different height needs no further
+   overrides. */
+.d-header {
   position: relative;
-  z-index: 2;
-}
-/* Shares core's .wrap (width + gutters) so it lines up with the header. */
-.prontera-netbar__inner {
-  min-height: 34px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.prontera-netbar__name {
-  font-weight: 700;
-  letter-spacing: 2.6px;
-  color: var(--p-faint);
-}
-.prontera-netbar__games {
-  display: flex;
-  gap: 2px;
-}
-.prontera-netbar__game {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 5px;
-  border-radius: var(--p-radius-full);
-  color: var(--p-dim);
-  font-weight: 600;
-}
-.prontera-netbar__game:visited {
-  color: var(--p-dim);
-}
-.prontera-netbar__game:hover {
-  color: var(--p-parchment);
-  background: rgba(244, 234, 210, 0.05);
-  text-decoration: none;
-}
-.prontera-netbar__game.--active[data-game="roz"] {
-  color: var(--p-gold-light);
-  background: rgba(217, 164, 65, 0.14);
-}
-.prontera-netbar__game.--active[data-game="ro3"] {
-  color: var(--p-banner-red-light);
-  background: rgba(196, 69, 60, 0.16);
-}
-.prontera-netbar__spacer {
-  flex: 1 1 auto;
-}
-.prontera-netbar__hub,
-.prontera-netbar__hub:visited {
-  color: var(--p-verdigris-light);
-  font-weight: 600;
-}
-
-/* --- brand (home-logo wrapper) --- */
-.prontera-brand,
-.prontera-brand:visited {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--header_primary);
-  text-decoration: none;
-}
-.prontera-brand:hover {
-  text-decoration: none;
-}
-.prontera-brand__emblem {
-  flex: none;
-  width: 30px;
-  height: 34px;
-}
-.prontera-brand__wordmark {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.12;
-}
-.prontera-brand__name {
-  font: 700 16px var(--font-display);
-  letter-spacing: 2.5px;
-  color: var(--header_primary);
-}
-.prontera-brand__tld {
-  font: 600 11.5px var(--font-ui);
-  letter-spacing: 0.4px;
-  color: var(--p-gold);
-}
-.prontera-brand__sub {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 2.4px;
-  text-transform: uppercase;
-  color: var(--p-accent-light);
-}
-
-/* --- hub navigation (home-logo__after) --- */
-/* The logo outlet wrapper is a block by default, which stacked the nav
-   under the brand and doubled the header height. */
-.d-header .home-logo-wrapper-outlet {
-  display: flex;
-  align-items: center;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.prontera-hubnav {
-  display: flex;
-  gap: 2px;
-  align-items: center;
-  margin-left: 14px;
-  min-width: 0;
-  overflow: hidden;
-}
-.prontera-hubnav__link,
-.prontera-hubnav__link:visited {
-  position: relative;
-  font: 600 13px var(--font-ui);
-  color: var(--p-dim);
-  padding: 8px 10px;
-  border-radius: var(--p-radius-md);
-  white-space: nowrap;
-}
-.prontera-hubnav__link:hover {
-  color: var(--header_primary);
-  background: rgba(244, 234, 210, 0.05);
-  text-decoration: none;
-}
-.prontera-hubnav__link.--active {
-  color: var(--header_primary);
-  background: color-mix(in srgb, var(--p-accent) 14%, var(--p-card));
-}
-.prontera-hubnav__link.--active::after {
-  content: "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 3px;
-  height: 2px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, var(--p-accent), var(--p-accent-light));
-}
-@media (max-width: 1100px) {
-  .prontera-hubnav {
-    display: none;
-  }
+  /* the height includes the header's own bottom border */
+  box-sizing: border-box;
+  height: var(--p-shell-netbar-h);
 }
 
 /* Accent hairline under the header, as on the hub. */
-.d-header {
-  position: relative;
-}
 .d-header::after {
   content: "";
   position: absolute;
@@ -533,36 +419,390 @@ blockquote {
   );
 }
 
-/* --- community sub-navigation (below-site-header) --- */
-.prontera-subnav {
-  border-bottom: 1px solid #263a4d;
+/* The logo outlet wrapper is a block by default, which stacked whatever
+   follows the brand under it and doubled the header height. It does not
+   grow: the room left in the header belongs to a docked topic title. */
+.d-header .home-logo-wrapper-outlet {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* When the header runs out of room it is the brand that gives way, never
+   the switch after it or Discourse's buttons: the brand may shrink down to
+   its emblem, everything else keeps its size. */
+.d-header .home-logo-wrapper-outlet .title {
+  flex: 0 1 auto;
+  min-width: 26px;
+  overflow: hidden;
+}
+
+/* --- brand (home-logo wrapper) --- */
+/* One line high and wrapping: a wordmark that does not fit beside the
+   emblem drops to a second line, which is cut off — so in a header too full
+   for it the wordmark disappears whole instead of being clipped mid-word,
+   whatever the language or the number of header buttons. */
+.prontera-brand,
+.prontera-brand:visited {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  column-gap: 9px;
+  height: 34px;
+  overflow: hidden;
+  color: var(--header_primary);
+  text-decoration: none;
+}
+.prontera-brand:hover {
+  text-decoration: none;
+}
+.prontera-brand:focus-visible {
+  outline: 2px solid var(--p-accent-light);
+  outline-offset: -2px;
+}
+.prontera-brand__emblem {
+  flex: none;
+  width: 30px;
+  height: 34px;
+}
+.prontera-brand[data-game="ro3"] .prontera-brand__seal {
+  fill: var(--p-banner-red);
+}
+.prontera-brand[data-game="roz"] .prontera-brand__seal {
+  fill: var(--p-gold);
+}
+.prontera-brand__seal-letter {
+  font-family: var(--font-display);
+}
+.prontera-brand[data-game="ro3"] .prontera-brand__seal-letter {
+  fill: #ffffff;
+}
+.prontera-brand[data-game="roz"] .prontera-brand__seal-letter {
+  fill: var(--p-midnight);
+}
+.prontera-brand__wordmark {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 34px;
+  line-height: 1.12;
+}
+.prontera-brand__name {
+  font: 700 16px var(--font-display);
+  letter-spacing: 2.5px;
+  color: var(--header_primary);
+  white-space: nowrap;
+}
+.prontera-brand__tld {
+  font: 600 11.5px var(--font-ui);
+  letter-spacing: 0.4px;
+  color: var(--p-gold);
+}
+.prontera-brand__sub {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--p-accent-light);
+  white-space: nowrap;
+}
+
+/* Phones: the header has to hold the brand, the switch and Discourse's own
+   buttons in one row, and those buttons do not get smaller — so the
+   wordmark gives way in the hub's steps, widest part first. The text stays
+   in the DOM in every step. */
+@media (max-width: 440px) {
+  .prontera-brand__sub {
+    display: none;
+  }
+  .prontera-brand__name {
+    font-size: 14px;
+    letter-spacing: 1.8px;
+  }
+}
+@media (max-width: 410px) {
+  .prontera-brand__tld {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .prontera-brand__wordmark {
+    display: none;
+  }
+}
+/* While a topic's title is docked in the header, the title needs the room. */
+@media (max-width: $p-shell-bp) {
+  .prontera-brand.--minimized .prontera-brand__wordmark {
+    display: none;
+  }
+}
+
+/* --- game switch (home-logo__after) --- */
+/* Not positioned, on purpose: the menu below hangs from the header itself,
+   so the logo wrapper's own overflow cannot clip it. */
+.prontera-gswitch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: 14px;
+}
+.prontera-gswitch__toggle {
+  display: none;
+}
+.prontera-gswitch__list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius-full);
+  background: var(--p-shell-well);
+}
+.prontera-gswitch__opt,
+.prontera-gswitch__opt:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px 0 5px;
+  border-radius: var(--p-radius-full);
+  font: 600 12px var(--font-ui);
+  color: var(--p-dim);
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+/* The network entry has no seal in front of it. */
+.prontera-gswitch__opt[data-game="network"] {
+  padding-left: 11px;
+}
+.prontera-gswitch__opt:hover {
+  color: var(--p-parchment);
+  background: rgba(244, 234, 210, 0.07);
+  text-decoration: none;
+}
+.prontera-gswitch__opt.--on,
+.prontera-gswitch__opt.--on:hover {
+  color: var(--p-parchment);
+  background: var(--p-card-2);
+  box-shadow: inset 0 0 0 1px var(--p-line);
+}
+.prontera-gswitch__opt:focus-visible,
+.prontera-gswitch__toggle:focus-visible {
+  outline: 2px solid var(--p-accent-light);
+  outline-offset: -2px;
+}
+
+/* In the bar, names give way before the header runs out of room: the other
+   game's first — its seal and tooltip still say which it is — then the
+   current one's, which the brand's subline already names. With a topic
+   title docked in the header only the seals stay. "Network" has no seal
+   and keeps its word. */
+@mixin prontera-gswitch-seal-only {
+  padding-right: 5px;
+
+  .prontera-gswitch__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: #{$p-shell-bp + 1px}) {
+  .prontera-gswitch.--compact
+    .prontera-gswitch__opt:not([data-game="network"]) {
+    @include prontera-gswitch-seal-only;
+  }
+}
+@media (min-width: #{$p-shell-bp + 1px}) and (max-width: $p-shell-names-other) {
+  .prontera-gswitch__opt:not(.--on):not([data-game="network"]) {
+    @include prontera-gswitch-seal-only;
+  }
+}
+@media (min-width: #{$p-shell-bp + 1px}) and (max-width: $p-shell-names-all) {
+  .prontera-gswitch__opt.--on:not([data-game="network"]) {
+    @include prontera-gswitch-seal-only;
+  }
+}
+
+/* Below the shell breakpoint: one button showing where you are, and the
+   same list as a menu under the header — on the page's surface, like
+   Discourse's own header menus. */
+@media (max-width: $p-shell-bp) {
+  .prontera-gswitch {
+    margin-left: 6px;
+  }
+  .prontera-gswitch__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 7px 0 5px;
+    border: 1px solid var(--p-line);
+    border-radius: var(--p-radius-full);
+    background: var(--p-shell-well);
+    color: var(--p-parchment);
+    cursor: pointer;
+  }
+  .prontera-gswitch__toggle .prontera-seal {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .prontera-gswitch__net {
+    width: 20px;
+    height: 20px;
+    margin: 2px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .prontera-gswitch__chev {
+    width: 10px;
+    height: 6px;
+    fill: none;
+    stroke: var(--p-faint);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s;
+  }
+  .prontera-gswitch.--open .prontera-gswitch__chev {
+    transform: rotate(180deg);
+  }
+
+  .prontera-gswitch__list {
+    display: none;
+  }
+  .prontera-gswitch.--open .prontera-gswitch__list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 8px;
+    width: min(340px, calc(100vw - 16px));
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--primary-low);
+    border-radius: var(--p-radius-lg);
+    background: var(--secondary);
+    box-shadow: 0 22px 50px rgba(8, 16, 26, 0.4);
+    z-index: 2;
+  }
+  .prontera-gswitch__opt,
+  .prontera-gswitch__opt:visited {
+    height: auto;
+    min-height: 44px;
+    gap: 11px;
+    padding: 0 10px;
+    border-radius: var(--p-radius-md);
+    font-size: 14px;
+    color: var(--primary);
+  }
+  .prontera-gswitch__opt[data-game="network"] {
+    /* lines its word up with the games' names: seal 26px + gap 11px */
+    padding-left: 47px;
+  }
+  .prontera-gswitch__opt .prontera-seal {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .prontera-gswitch__opt:hover {
+    color: var(--primary);
+    background: var(--primary-very-low);
+  }
+  .prontera-gswitch__opt.--on,
+  .prontera-gswitch__opt.--on:hover {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--p-accent) 14%, transparent);
+    box-shadow: none;
+  }
+}
+
+/* --- row 2: the hub's navigation (above-main-container, game pages) --- */
+/* On the page's surface, so its colours come from the colour scheme and
+   read in Prontera Light as well as in Prontera Dark. */
+.prontera-shellnav {
   margin-bottom: 1em;
 }
-.prontera-subnav__inner {
+.prontera-ctxnav,
+.prontera-subnav {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  border-bottom: 1px solid var(--primary-low);
+  /* Narrow screens: the row keeps every entry and scrolls sideways. */
   overflow-x: auto;
+  scrollbar-width: none;
+}
+.prontera-ctxnav::-webkit-scrollbar,
+.prontera-subnav::-webkit-scrollbar {
+  display: none;
+}
+.prontera-ctxnav {
+  gap: 2px;
+  height: var(--p-shell-nav-h);
+}
+.prontera-ctxnav__link,
+.prontera-ctxnav__link:visited {
+  position: relative;
+  flex: none;
+  font: 600 13px var(--font-ui);
+  color: var(--primary-high);
+  padding: 8px 10px;
+  border-radius: var(--p-radius-md);
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.prontera-ctxnav__link:hover {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  text-decoration: none;
+}
+.prontera-ctxnav__link.--on {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--p-accent) 14%, var(--secondary));
+}
+/* Active section: a centred accent underline that reads on red and gold. */
+.prontera-ctxnav__link.--on::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: var(--p-radius-sm);
+  background: linear-gradient(135deg, var(--p-accent), var(--p-accent-light));
+}
+
+/* The entries of the hub's Community menu, under its section. */
+.prontera-subnav {
+  gap: 4px;
 }
 .prontera-subnav__link,
 .prontera-subnav__link:visited {
+  flex: none;
   font: 600 13px var(--font-ui);
-  color: var(--p-dim);
-  padding: 12px;
+  color: var(--primary-high);
+  padding: 12px 10px;
   white-space: nowrap;
 }
 .prontera-subnav__link:hover {
   color: var(--primary);
   text-decoration: none;
 }
-.prontera-subnav__link.--active {
+.prontera-subnav__link.--on {
   color: var(--primary);
   box-shadow: inset 0 -2px 0 var(--p-accent);
 }
-@media (max-width: 820px) {
-  .prontera-subnav,
-  .prontera-netbar__name {
-    display: none;
-  }
+.prontera-ctxnav__link:focus-visible,
+.prontera-subnav__link:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: -2px;
 }
 
 /* ---------------------------------------------------------- database links */
